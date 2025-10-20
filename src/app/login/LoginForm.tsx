@@ -4,7 +4,6 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
-import { AuthApiError } from "@supabase/supabase-js";
 
 export default function LoginForm() {
   const [email, setEmail] = useState("");

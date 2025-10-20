@@ -1,6 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+const nonProtectedPaths = [
+  "/login",
+  "/register",
+  "/password-reset",
+  "/auth",
+  "/error",
+];
+
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
@@ -42,14 +50,19 @@ export async function updateSession(request: NextRequest) {
   if (
     !user &&
     request.nextUrl.pathname !== "/" &&
-    !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/register") &&
-    !request.nextUrl.pathname.startsWith("/password-reset") &&
-    !request.nextUrl.pathname.startsWith("/auth") &&
-    !request.nextUrl.pathname.startsWith("/error")
+    !nonProtectedPaths.includes(request.nextUrl.pathname.toLowerCase())
   ) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
+  if (
+    user &&
+    nonProtectedPaths.includes(request.nextUrl.pathname.toLowerCase())
+  ) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/profile";
     return NextResponse.redirect(url);
   }
 
