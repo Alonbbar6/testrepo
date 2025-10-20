@@ -29,6 +29,7 @@ export default async function ProfilePage() {
       <p>Welcome {data.user.user_metadata.display_name || "there"}</p>
       <form className="flex flex-col gap-4 max-w-md items-center mt-4">
         <label htmlFor="name">Display Name:</label>
+        
         <input
           id="name"
           name="name"

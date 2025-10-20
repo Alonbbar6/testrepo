@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/utils/supabase/client";
 
 export default function RegisterForm() {
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -22,6 +23,9 @@ export default function RegisterForm() {
       const { error: authError } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: { display_name: name },
+        },
       });
 
       if (authError) {
@@ -49,6 +53,19 @@ export default function RegisterForm() {
         onSubmit={handleSubmit}
         className="flex flex-col py-4 rounded-md gap-3"
       >
+        <label htmlFor="name">Name:</label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          autoComplete="name"
+          required
+          disabled={isLoading}
+          className="border-2 border-gray-300 p-2 rounded-md text-black disabled:opacity-50"
+        />
+
         <label htmlFor="email">Email:</label>
         <input
           id="email"
