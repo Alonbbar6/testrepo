@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
-
 import { createClient } from "@/utils/supabase/server";
+import Layout from "@/components/layout/Layout";
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -10,5 +10,11 @@ export default async function ProfilePage() {
     redirect("/login");
   }
 
-  return <p>Welcome {data.user.user_metadata.display_name || 'there'}</p>;
+  return (
+    <Layout>
+      <div>
+        <h1 className="text-2xl font-bold mb-4">Dashboard</h1>
+      </div>
+    </Layout>
+  );
 }
