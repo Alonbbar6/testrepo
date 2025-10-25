@@ -179,12 +179,12 @@ export default async function CoursePage({ params }: CoursePageProps) {
         <p className="text-gray-600 mb-6">
           There was an error loading the course. Please try again later.
         </p>
-        <a
+        <Link
           href="/courses"
           className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors"
         >
           Back to Courses
-        </a>
+        </Link>
       </div>
     );
   }
