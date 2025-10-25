@@ -1,7 +1,7 @@
-// Interfaces para los tipos de datos
 export interface CourseSettingsData {
   id: number;
   badge: string;
+  tags: string[];
   price: number;
   visible: boolean;
   slug_url: string;
@@ -31,6 +31,7 @@ export interface ModuleData {
 export class CourseSettings {
   id: number;
   badge: string;
+  tags: string[];
   price: number;
   visible: boolean;
   slugUrl: string;
@@ -41,6 +42,7 @@ export class CourseSettings {
   constructor(data: CourseSettingsData) {
     this.id = data.id;
     this.badge = data.badge || "";
+    this.tags = data.tags || [];
     this.price = data.price || 0;
     this.visible = data.visible;
     this.slugUrl = data.slug_url;
@@ -106,14 +108,13 @@ export class Course {
     this.name = data.name;
     this.description = data.description;
     this.createdAt = new Date(data.created_at);
-
     this.settings = new CourseSettings(data.course_settings[0]);
     this.modules = (data.modules || []).map((mod) => new Module(mod));
   }
 
   get shortDescription(): string {
-    return this.description.length > 100
-      ? this.description.slice(0, 100) + "..."
+    return this.description.length > 200
+      ? this.description.slice(0, 200) + "..."
       : this.description;
   }
 
@@ -142,7 +143,7 @@ export class Course {
   }
 
   get url(): string {
-    return `/course/${this.slug}`;
+    return `/courses/${this.slug}`;
   }
 
   get hasModules(): boolean {
@@ -173,6 +174,7 @@ export class Course {
         {
           id: this.settings.id,
           badge: this.settings.badge,
+          tags: this.settings.tags,
           price: this.settings.price,
           visible: this.settings.visible,
           slug_url: this.settings.slugUrl,

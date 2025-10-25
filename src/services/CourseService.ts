@@ -3,7 +3,7 @@ import { Course, CourseData } from "@/models/Course";
 
 export class CourseService {
   /**
-   * Obtiene todos los cursos visibles como objetos Course
+   * Get all visible courses as Course objects
    */
   static async getVisibleCourses(): Promise<Course[]> {
     const supabase = await createClient();
@@ -31,65 +31,7 @@ export class CourseService {
   }
 
   /**
-   * Obtiene todos los cursos (visibles y no visibles) como objetos Course
-   */
-  static async getAllCourses(): Promise<Course[]> {
-    const supabase = await createClient();
-    const { data: courseData, error } = await supabase.from("courses").select(`
-        *,
-        course_settings(*)
-      `);
-
-    if (error) {
-      throw new Error(`Error fetching courses: ${error.message}`);
-    }
-
-    if (!courseData) {
-      return [];
-    }
-
-    // Filtrar solo los que tienen course_settings
-    const validCourses = courseData.filter(
-      (course: CourseData) =>
-        course.course_settings && course.course_settings.length > 0
-    );
-
-    return Course.fromArray(validCourses as CourseData[]);
-  }
-
-  /**
-   * Obtiene un curso por su ID como objeto Course
-   */
-  static async getCourseById(id: number): Promise<Course | null> {
-    const supabase = await createClient();
-    const { data: courseData, error } = await supabase
-      .from("courses")
-      .select(
-        `
-        *,
-        course_settings(*)
-      `
-      )
-      .eq("id", id)
-      .single();
-
-    if (error) {
-      throw new Error(`Error fetching course: ${error.message}`);
-    }
-
-    if (
-      !courseData ||
-      !courseData.course_settings ||
-      courseData.course_settings.length === 0
-    ) {
-      return null;
-    }
-
-    return new Course(courseData as CourseData);
-  }
-
-  /**
-   * Obtiene un curso por su slug como objeto Course
+   * Get a course by its slug as a Course object
    */
   static async getCourseBySlug(slug: string): Promise<Course | null> {
     const supabase = await createClient();
@@ -114,5 +56,30 @@ export class CourseService {
     }
 
     return new Course(courseData as CourseData);
+  }
+
+  static async checkEnrollment(
+    userId: string,
+    courseId: number
+  ): Promise<boolean> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("course_enrollments")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("course_id", courseId)
+      .maybeSingle();
+
+    console.log("Enrollment check data:", { data, userId, courseId });
+    if (error) {
+      console.error("Error checking enrollment:", {
+        message: error.message,
+        userId,
+        courseId,
+      });
+      return false;
+    }
+
+    return !!data;
   }
 }

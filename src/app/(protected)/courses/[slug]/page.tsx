@@ -1,16 +1,17 @@
 import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
-import Layout from "@/components/layout/Layout";
 import { CourseService } from "@/services/CourseService";
 import Image from "next/image";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
   ArrowRight02Icon,
+  LoginSquare01Icon,
   Share01FreeIcons,
   SquareLock01Icon,
 } from "@hugeicons/core-free-icons";
 import Chip from "@/components/Chip";
 import Card from "@/components/Card";
+import Link from "next/link";
 
 interface CoursePageProps {
   params: {
@@ -34,8 +35,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
       notFound();
     }
 
+    const isEnrolled = await CourseService.checkEnrollment(
+      data.user.id,
+      course.id
+    );
+
     return (
-      <Layout>
+      <>
         {/* Course Header */}
         <div className="mb-8">
           <div className="flex flex-col md:flex-row gap-8">
@@ -43,18 +49,35 @@ export default async function CoursePage({ params }: CoursePageProps) {
               <h1 className="text-3xl font-bold">{course.name}</h1>
               <p className="text-gray-600 text-md">{course.description}</p>
 
-              <div className="flex flex-wrap gap-4">
-                <Chip>{course.isFree ? "Free Course" : "Paid Course"}</Chip>
+              <div className="flex flex-wrap gap-2">
+                {course.settings.tags.map((tag) => (
+                  <Chip key={tag}>{tag}</Chip>
+                ))}
               </div>
 
               <div className="flex flex-wrap gap-4">
-                <button className="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors">
-                  <HugeiconsIcon
-                    icon={ArrowRight02Icon}
-                    className="inline mr-2"
-                  />
-                  {course.isStarted ? "Continue Module 1" : "Preview Course"}
-                </button>
+                <Link
+                  href={isEnrolled ? "#" : `/courses/${slug}/enroll`}
+                  className="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+                >
+                  {isEnrolled ? (
+                    <>
+                      <HugeiconsIcon
+                        icon={ArrowRight02Icon}
+                        className="inline mr-2"
+                      />
+                      Continue Module 1
+                    </>
+                  ) : (
+                    <>
+                      <HugeiconsIcon
+                        icon={LoginSquare01Icon}
+                        className="inline mr-2"
+                      />
+                      Enroll Now
+                    </>
+                  )}
+                </Link>
                 <button className="bg-gray-200 text-gray-800 px-6 py-3 rounded-lg hover:bg-gray-300 transition-colors">
                   <HugeiconsIcon icon={Share01FreeIcons} />
                 </button>
@@ -91,7 +114,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
                       </p>
                       <button
                         disabled={module.index > 1}
-                        className="mt-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
+                        className="mt-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-200 disabled:text-foreground transition-colors"
                       >
                         {module.index > 1 ? (
                           <div className="flex items-center gap-1">
@@ -146,25 +169,23 @@ export default async function CoursePage({ params }: CoursePageProps) {
             </Card>
           </div>
         </div>
-      </Layout>
+      </>
     );
   } catch (err) {
     console.error("Error loading course:", err);
     return (
-      <Layout>
-        <div className="text-center py-16">
-          <h1 className="text-2xl font-bold mb-4">Error Loading Course</h1>
-          <p className="text-gray-600 mb-6">
-            There was an error loading the course. Please try again later.
-          </p>
-          <a
-            href="/courses"
-            className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors"
-          >
-            Back to Courses
-          </a>
-        </div>
-      </Layout>
+      <div className="text-center py-16">
+        <h1 className="text-2xl font-bold mb-4">Error Loading Course</h1>
+        <p className="text-gray-600 mb-6">
+          There was an error loading the course. Please try again later.
+        </p>
+        <a
+          href="/courses"
+          className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 transition-colors"
+        >
+          Back to Courses
+        </a>
+      </div>
     );
   }
 }

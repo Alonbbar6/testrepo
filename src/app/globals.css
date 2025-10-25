@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tailwindcss/utilities.css" layer(utilities) important;
 
 :root {
   --background: #ffffff;
@@ -17,6 +18,18 @@ button:disabled {
   background-color: var(--color-gray-200);
   color: var(--foreground);
   border-color: var(--foreground);
+}
+
+input {
+  padding: 0.5rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 0.375rem;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(43, 91, 251, 0.3);
 }
 
 body {

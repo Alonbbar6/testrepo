@@ -3,7 +3,7 @@ import {
   Mortarboard02Icon,
   UserIcon,
 } from "@hugeicons/core-free-icons";
-import LayoutButton from "./LayoutButton";
+import LayoutButton from "@/components/layout/LayoutButton";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
