@@ -36,7 +36,7 @@ export default async function ProfilePage() {
         className="flex flex-col gap-4 max-w-lg items-center mt-4"
         action={handleSubmit}
       >
-        <AvatarProfile avatar_url={data.user.user_metadata.avatar_url} />
+        {/* <AvatarProfile avatar_url={data.user.user_metadata.avatar_url} /> */}
 
         <div className="w-full flex flex-col gap-2">
           <div className="w-full flex flex-col gap-2">
