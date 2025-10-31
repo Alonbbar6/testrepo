@@ -57,7 +57,13 @@ export default async function CoursePage({ params }: CoursePageProps) {
 
               <div className="flex flex-wrap gap-4">
                 <Link
-                  href={isEnrolled ? "#" : `/courses/${slug}/enroll`}
+                  href={
+                    isEnrolled
+                      ? `/courses/${slug}/module/1`
+                      : `/courses/${slug}/enroll?courseId=${
+                          course.id
+                        }&courseName=${encodeURIComponent(course.name)}`
+                  }
                   className="bg-primary text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
                 >
                   {isEnrolled ? (
@@ -113,10 +119,10 @@ export default async function CoursePage({ params }: CoursePageProps) {
                         Lessons: X | Duration: XX mins
                       </p>
                       <button
-                        disabled={module.index > 1}
+                        disabled={!isEnrolled || module.index > 1}
                         className="mt-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700 disabled:bg-gray-200 disabled:text-foreground transition-colors"
                       >
-                        {module.index > 1 ? (
+                        {!isEnrolled || module.index > 1 ? (
                           <div className="flex items-center gap-1">
                             <HugeiconsIcon icon={SquareLock01Icon} size={20} />
                             Locked

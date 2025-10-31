@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/utils/supabase/server";
-import Image from "next/image";
-import AvatarProfile from "@/components/profile/AvatarProfile";
+// import Image from "next/image";
+// import AvatarProfile from "@/components/profile/AvatarProfile";
 
 const handleSubmit = async (formData: FormData) => {
   "use server";

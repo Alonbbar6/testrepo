@@ -27,6 +27,15 @@ export interface ModuleData {
   index: number;
 }
 
+export interface ContentData {
+  id: number;
+  name: string;
+  courseId: number;
+  index: number;
+  type: "lecture" | "quiz" | "video" | "custom";
+  fileUrl?: string;
+}
+
 // Clases modelo con métodos útiles
 export class CourseSettings {
   id: number;
@@ -92,6 +101,28 @@ export class Module {
     return this.description.length > 100
       ? this.description.slice(0, 100) + "..."
       : this.description;
+  }
+}
+
+export class Content {
+  id: number;
+  name: string;
+  type: "lecture" | "quiz" | "video" | "custom";
+  courseId: number;
+  index: number;
+  fileUrl?: string;
+
+  constructor(data: ContentData) {
+    this.id = data.id;
+    this.name = data.name;
+    this.type = data.type;
+    this.courseId = data.courseId;
+    this.index = data.index;
+    this.fileUrl = data.fileUrl;
+  }
+
+  static fromArray(dataArray: ContentData[]): Content[] {
+    return dataArray.map((data) => new Content(data));
   }
 }
 

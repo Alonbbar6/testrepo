@@ -1,5 +1,5 @@
 import { createClient } from "@/utils/supabase/server";
-import { Course, CourseData } from "@/models/Course";
+import { Content, ContentData, Course, CourseData } from "@/models/Course";
 
 export class CourseService {
   /**
@@ -64,7 +64,7 @@ export class CourseService {
   ): Promise<boolean> {
     const supabase = await createClient();
     const { data, error } = await supabase
-      .from("course_enrollments")
+      .from("enrollments")
       .select("*")
       .eq("user_id", userId)
       .eq("course_id", courseId)
@@ -81,5 +81,50 @@ export class CourseService {
     }
 
     return !!data;
+  }
+
+  static async enrollUserInCourse(
+    userId: string,
+    courseId: number
+  ): Promise<void> {
+    const supabase = await createClient();
+    const isEnrolled = await this.checkEnrollment(userId, courseId);
+
+    if (isEnrolled) {
+      console.log("User is already enrolled:", { userId, courseId });
+      return;
+    }
+
+    const { data, error } = await supabase.from("enrollments").insert([
+      {
+        user_id: userId,
+        course_id: courseId,
+      },
+    ]);
+
+    if (error) {
+      throw new Error(`Error enrolling user in course: ${error.message}`);
+    }
+
+    console.log("User enrolled successfully:", data);
+  }
+
+  static async getModuleContent(moduleId: string): Promise<Content[] | null> {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("content")
+      .select("*")
+      .eq("module_id", moduleId);
+
+    if (error) {
+      throw new Error(`Error fetching module content: ${error.message}`);
+    }
+
+    if (!data) {
+      console.log("No module content found.");
+      return null;
+    }
+
+    return Content.fromArray(data as ContentData[]);
   }
 }
