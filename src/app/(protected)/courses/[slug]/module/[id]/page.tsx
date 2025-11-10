@@ -3,6 +3,7 @@ import { createClient } from "@/utils/supabase/server";
 import { CourseService } from "@/services/CourseService";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import Button from "@/components/Button";
 
 interface CoursePageProps {
   params: {
@@ -21,6 +22,11 @@ export default async function ModulePage({ params }: CoursePageProps) {
   if (error || !data?.user) {
     redirect("/login");
   }
+
+  // const handlerDoneContent = async (moduleId, contentId, courseId, userId) => {
+  //   // Logic to mark module as done can be implemented here
+  //   // Save module id, course id, user id and content id -> progress table
+  // };
 
   try {
     // Load course
@@ -41,7 +47,7 @@ export default async function ModulePage({ params }: CoursePageProps) {
     // Fetch MDX file
     const { data: fileData, error: fileError } = await supabase.storage
       .from("content")
-      .download(`module-${moduleId}.mdx`);
+      .download("modules/module-" + moduleId + ".mdx");
 
     if (fileError || !fileData) {
       console.error("MDX Fetch Error:", fileError);
@@ -70,6 +76,8 @@ export default async function ModulePage({ params }: CoursePageProps) {
             <article className="prose prose-neutral max-w-none">
               <MDXRemote source={mdxText} />
             </article>
+
+            <Button>Mark as Done</Button>
           </div>
         </div>
       </div>
