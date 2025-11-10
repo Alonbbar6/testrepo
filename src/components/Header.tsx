@@ -8,8 +8,8 @@ export default async function Header() {
   } = await supabase.auth.getUser();
 
   return (
-    <header className="flex justify-between items-center bg-gray-800 text-white p-4">
-      <h1 className="text-2xl font-bold">LMS</h1>
+    <header className="flex justify-between items-center bg-gray-900 text-white px-6 py-4">
+      <h1 className="text-2xl font-semibold cursor-pointer">LMS</h1>
       <nav className="mt-2">
         <ul className="flex justify-between space-x-4">
           <li>
@@ -17,6 +17,11 @@ export default async function Header() {
               Home
             </Link>
           </li>
+
+
+
+
+
           {user ? (
             <>
               <li>
@@ -29,6 +34,9 @@ export default async function Header() {
                   Logout
                 </Link>
               </li>
+
+
+
             </>
           ) : null}
           {!user ? (

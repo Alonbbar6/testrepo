@@ -111,6 +111,7 @@ export class Content {
   courseId: number;
   index: number;
   fileUrl?: string;
+  mdx_content!: string;
 
   constructor(data: ContentData) {
     this.id = data.id;

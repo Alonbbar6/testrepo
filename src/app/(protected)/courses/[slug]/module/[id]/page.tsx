@@ -2,6 +2,7 @@ import { redirect, notFound } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import { CourseService } from "@/services/CourseService";
 import Link from "next/link";
+import { MDXRemote } from "next-mdx-remote/rsc";
 
 interface CoursePageProps {
   params: {
@@ -12,53 +13,66 @@ interface CoursePageProps {
 
 export default async function ModulePage({ params }: CoursePageProps) {
   const supabase = await createClient();
-  const { id: moduleId, slug } = await params;
 
+  const { id: moduleId, slug } = params;
+
+  // Auth check
   const { data, error } = await supabase.auth.getUser();
   if (error || !data?.user) {
     redirect("/login");
   }
 
   try {
+    // Load course
     const course = await CourseService.getCourseBySlug(slug);
+    if (!course) notFound();
 
-    if (!course) {
-      notFound();
-    }
-
+    // Check enrollment
     const isEnrolled = await CourseService.checkEnrollment(
       data.user.id,
       course.id
     );
+    if (!isEnrolled) redirect(`/courses/${slug}`);
 
-    if (!isEnrolled) {
-      redirect(`/courses/${slug}`);
-    }
-
+    // Load module metadata from DB
     const content = await CourseService.getModuleContent(moduleId);
+    if (!content) notFound();
 
-    if (!content) {
+    // Fetch MDX file
+    const { data: fileData, error: fileError } = await supabase.storage
+      .from("content")
+      .download(`module-${moduleId}.mdx`);
+
+    if (fileError || !fileData) {
+      console.error("MDX Fetch Error:", fileError);
       notFound();
     }
 
+    const mdxText = await fileData.text();
+
     return (
-      <>
-        <div className="mb-8">
-          <div className="flex flex-col md:flex-row gap-8">
-            <div className="flex-1 space-y-3">
-              <h1 className="text-3xl font-bold">
-                {course.name} - Module {moduleId}
-              </h1>
-              {content.map((item) => (
-                <div key={item.id} className="mb-6">
-                  <h2 className="text-2xl font-semibold mb-2">{item.name}</h2>
-                  <p className="text-gray-700">{item.type.toWellFormed()}</p>
-                </div>
-              ))}
-            </div>
+      <div className="mb-8">
+        <div className="flex flex-col md:flex-row gap-8">
+          <div className="flex-1 space-y-3">
+            <h1 className="text-3xl font-bold">
+              {course.name} - Module {moduleId}
+            </h1>
+
+            {/* Render DB metadata */}
+            {content.map((item) => (
+              <div key={item.id} className="mb-6">
+                <h2 className="text-2xl font-semibold mb-2">{item.name}</h2>
+                <p className="text-gray-700">{item.type.toWellFormed()}</p>
+              </div>
+            ))}
+
+            {/* Render MDX content */}
+            <article className="prose prose-neutral max-w-none">
+              <MDXRemote source={mdxText} />
+            </article>
           </div>
         </div>
-      </>
+      </div>
     );
   } catch (err) {
     console.error("Error loading course:", err);
@@ -79,9 +93,9 @@ export default async function ModulePage({ params }: CoursePageProps) {
   }
 }
 
-// Generar metadata dinámica
 export async function generateMetadata({ params }: CoursePageProps) {
-  const { slug } = await params;
+  const { slug } = params;
+
   try {
     const course = await CourseService.getCourseBySlug(slug);
 
