@@ -5,28 +5,24 @@ import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import Button from "@/components/Button";
 
-interface CoursePageProps {
+interface ModulePageProps {
   params: {
     id: string;
     slug: string;
+    lectureSlug?: string;
   };
 }
 
-export default async function ModulePage({ params }: CoursePageProps) {
+export default async function ModulePage({ params }: ModulePageProps) {
   const supabase = await createClient();
+  const { id: moduleId, slug, lectureSlug: lectureSlugParam } = await params;
 
-  const { id: moduleId, slug } = params;
 
   // Auth check
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) {
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  if (authError || !authData?.user) {
     redirect("/login");
   }
-
-  // const handlerDoneContent = async (moduleId, contentId, courseId, userId) => {
-  //   // Logic to mark module as done can be implemented here
-  //   // Save module id, course id, user id and content id -> progress table
-  // };
 
   try {
     // Load course
@@ -34,20 +30,25 @@ export default async function ModulePage({ params }: CoursePageProps) {
     if (!course) notFound();
 
     // Check enrollment
-    const isEnrolled = await CourseService.checkEnrollment(
-      data.user.id,
-      course.id
-    );
+    const isEnrolled = await CourseService.checkEnrollment(authData.user.id, course.id);
     if (!isEnrolled) redirect(`/courses/${slug}`);
 
-    // Load module metadata from DB
-    const content = await CourseService.getModuleContent(moduleId);
-    if (!content) notFound();
 
-    // Fetch MDX file
+
+    // Load all lectures metadata for this module
+    const lectures = await CourseService.getModuleContent(Number.parseInt(moduleId));
+    console.log(lectures)
+    if (!lectures || lectures.length === 0) notFound();
+
+
+    // Determine current lecture
+    const currentLectureSlug = lectures[0].lecture_slug || lectureSlugParam;
+    console.log(currentLectureSlug)
+
+    // Fetch MDX content from Supabase Storage
     const { data: fileData, error: fileError } = await supabase.storage
       .from("content")
-      .download("modules/module-" + moduleId + ".mdx");
+      .download(`modules/module-${moduleId}/${currentLectureSlug}.mdx`);
 
     if (fileError || !fileData) {
       console.error("MDX Fetch Error:", fileError);
@@ -57,38 +58,45 @@ export default async function ModulePage({ params }: CoursePageProps) {
     const mdxText = await fileData.text();
 
     return (
-      <div className="mb-8">
-        <div className="flex flex-col md:flex-row gap-8">
-          <div className="flex-1 space-y-3">
-            <h1 className="text-3xl font-bold">
-              {course.name} - Module {moduleId}
-            </h1>
-
-            {/* Render DB metadata */}
-            {content.map((item) => (
-              <div key={item.id} className="mb-6">
-                <h2 className="text-2xl font-semibold mb-2">{item.name}</h2>
-                <p className="text-gray-700">{item.type.toWellFormed()}</p>
-              </div>
+      <div className="flex flex-col md:flex-row min-h-screen bg-gray-100">
+        {/* Sidebar */}
+        <aside className="w-full md:w-64 bg-white shadow p-6">
+          <h2 className="text-xl font-bold mb-4">Lectures</h2>
+          <ul className="space-y-2">
+            {lectures.map((lecture) => (
+              <li key={lecture.id}>
+                <Link
+                  href={`/courses/${slug}/module/${moduleId}?lectureSlug=${lecture.lecture_slug}`}
+                  className={`block p-2 rounded hover:bg-gray-200 ${lecture.lecture_slug === currentLectureSlug ? "bg-gray-200 font-semibold" : ""
+                    }`}
+                >
+                  {lecture.name}
+                </Link>
+              </li>
             ))}
+          </ul>
+        </aside>
 
-            {/* Render MDX content */}
-            <article className="prose prose-neutral max-w-none">
-              <MDXRemote source={mdxText} />
-            </article>
+        {/* Main Content */}
+        <main className="flex-1 p-8">
+          <h1 className="text-3xl font-bold mb-6">{course.name} - Module {moduleId}</h1>
 
-            <Button>Mark as Done</Button>
-          </div>
-        </div>
+          {/* MDX Content */}
+          <article className="prose prose-neutral max-w-none mb-8">
+            <MDXRemote source={mdxText} />
+          </article>
+
+          <Button>Mark as Done</Button>
+        </main>
       </div>
     );
   } catch (err) {
-    console.error("Error loading course:", err);
+    console.error("Error loading module:", err);
     return (
       <div className="text-center py-16">
-        <h1 className="text-2xl font-bold mb-4">Error Loading Course</h1>
+        <h1 className="text-2xl font-bold mb-4">Error Loading Module</h1>
         <p className="text-gray-600 mb-6">
-          There was an error loading the course. Please try again later.
+          There was an error loading the module. Please try again later.
         </p>
         <Link
           href="/courses"
@@ -98,28 +106,5 @@ export default async function ModulePage({ params }: CoursePageProps) {
         </Link>
       </div>
     );
-  }
-}
-
-export async function generateMetadata({ params }: CoursePageProps) {
-  const { slug } = params;
-
-  try {
-    const course = await CourseService.getCourseBySlug(slug);
-
-    if (!course) {
-      return {
-        title: "Course Not Found",
-      };
-    }
-
-    return {
-      title: `${course.name} - LMS`,
-      description: course.description,
-    };
-  } catch {
-    return {
-      title: "Course - LMS",
-    };
   }
 }
