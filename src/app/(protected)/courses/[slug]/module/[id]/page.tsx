@@ -3,7 +3,12 @@ import { createClient } from "@/utils/supabase/server";
 import { CourseService } from "@/services/CourseService";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
-import Button from "@/components/Button";
+import MarkDone from "@/components/content/MarkDone";
+import {
+  CheckmarkSquare02Icon,
+  HugeiconsFreeIcons,
+  HugeiconsIcon,
+} from "@hugeicons/core-free-icons";
 
 interface ModulePageProps {
   params: {
@@ -17,7 +22,6 @@ export default async function ModulePage({ params }: ModulePageProps) {
   const supabase = await createClient();
   const { id: moduleId, slug, lectureSlug: lectureSlugParam } = await params;
 
-
   // Auth check
   const { data: authData, error: authError } = await supabase.auth.getUser();
   if (authError || !authData?.user) {
@@ -30,20 +34,30 @@ export default async function ModulePage({ params }: ModulePageProps) {
     if (!course) notFound();
 
     // Check enrollment
-    const isEnrolled = await CourseService.checkEnrollment(authData.user.id, course.id);
+    const isEnrolled = await CourseService.checkEnrollment(
+      authData.user.id,
+      course.id
+    );
     if (!isEnrolled) redirect(`/courses/${slug}`);
 
+    const progress = await CourseService.getCompletedProgress(
+      authData.user.id,
+      course.id,
+      Number.parseInt(moduleId)
+    );
 
+    console.log("User Progress:", progress);
 
     // Load all lectures metadata for this module
-    const lectures = await CourseService.getModuleContent(Number.parseInt(moduleId));
-    console.log(lectures)
+    const lectures = await CourseService.getModuleContent(
+      Number.parseInt(moduleId)
+    );
+    console.log(lectures);
     if (!lectures || lectures.length === 0) notFound();
 
-
     // Determine current lecture
-    const currentLectureSlug = lectures[0].lecture_slug || lectureSlugParam;
-    console.log(currentLectureSlug)
+    const currentLectureSlug = lectures[0].lectureSlug || lectureSlugParam;
+    console.log(currentLectureSlug);
 
     // Fetch MDX content from Supabase Storage
     const { data: fileData, error: fileError } = await supabase.storage
@@ -66,10 +80,18 @@ export default async function ModulePage({ params }: ModulePageProps) {
             {lectures.map((lecture) => (
               <li key={lecture.id}>
                 <Link
-                  href={`/courses/${slug}/module/${moduleId}?lectureSlug=${lecture.lecture_slug}`}
-                  className={`block p-2 rounded hover:bg-gray-200 ${lecture.lecture_slug === currentLectureSlug ? "bg-gray-200 font-semibold" : ""
-                    }`}
+                  href={`/courses/${slug}/module/${moduleId}?lectureSlug=${lecture.lectureSlug}`}
+                  className={`block p-2 rounded hover:bg-gray-200 ${
+                    lecture.lectureSlug === currentLectureSlug
+                      ? "bg-gray-200 font-semibold"
+                      : ""
+                  } ${
+                    progress.some((p) => p.contentId === lecture.id)
+                      ? "text-green-600"
+                      : ""
+                  }`}
                 >
+                  {progress.some((p) => p.contentId === lecture.id) && "✅ "}
                   {lecture.name}
                 </Link>
               </li>
@@ -79,14 +101,21 @@ export default async function ModulePage({ params }: ModulePageProps) {
 
         {/* Main Content */}
         <main className="flex-1 p-8">
-          <h1 className="text-3xl font-bold mb-6">{course.name} - Module {moduleId}</h1>
+          <h1 className="text-3xl font-bold mb-6">
+            {course.name} - Module {moduleId}
+          </h1>
 
           {/* MDX Content */}
           <article className="prose prose-neutral max-w-none mb-8">
             <MDXRemote source={mdxText} />
           </article>
 
-          <Button>Mark as Done</Button>
+          <MarkDone
+            userId={authData.user.id}
+            courseId={course.id}
+            moduleId={Number.parseInt(moduleId)}
+            contentId={1}
+          />
         </main>
       </div>
     );

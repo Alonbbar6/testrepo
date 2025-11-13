@@ -30,10 +30,20 @@ export interface ModuleData {
 export interface ContentData {
   id: number;
   name: string;
-  courseId: number;
+  module_id: number;
   index: number;
   type: "lecture" | "quiz" | "video" | "custom";
-  fileUrl?: string;
+  lecture_slug?: string;
+}
+
+export interface ProgressData {
+  id: number;
+  created_at: string;
+  course_id: number;
+  module_id: number;
+  content_id: number;
+  user_id: string;
+  type: string;
 }
 
 // Clases modelo con métodos útiles
@@ -108,22 +118,45 @@ export class Content {
   id: number;
   name: string;
   type: "lecture" | "quiz" | "video" | "custom";
-  courseId: number;
+  moduleId: number;
   index: number;
-  fileUrl?: string;
-  mdx_content!: string;
+  lectureSlug?: string;
 
   constructor(data: ContentData) {
     this.id = data.id;
     this.name = data.name;
     this.type = data.type;
-    this.courseId = data.courseId;
+    this.moduleId = data.module_id;
     this.index = data.index;
-    this.fileUrl = data.fileUrl;
+    this.lectureSlug = data.lecture_slug;
   }
 
   static fromArray(dataArray: ContentData[]): Content[] {
     return dataArray.map((data) => new Content(data));
+  }
+}
+
+export class Progress {
+  id: number;
+  courseId: number;
+  moduleId: number;
+  contentId: number;
+  userId: string;
+  type: string;
+  finishedAt: Date;
+
+  constructor(data: ProgressData) {
+    this.id = data.id;
+    this.courseId = data.course_id;
+    this.moduleId = data.module_id;
+    this.contentId = data.content_id;
+    this.userId = data.user_id;
+    this.type = data.type;
+    this.finishedAt = new Date(data.created_at);
+  }
+
+  static fromArray(dataArray: ProgressData[]): Progress[] {
+    return dataArray.map((data) => new Progress(data));
   }
 }
 

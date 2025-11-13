@@ -1,5 +1,12 @@
 import { createClient } from "@/utils/supabase/server";
-import { Content, ContentData, Course, CourseData } from "@/models/Course";
+import {
+  Content,
+  ContentData,
+  Course,
+  CourseData,
+  Progress,
+  ProgressData,
+} from "@/models/Course";
 
 export class CourseService {
   // Get all visible courses
@@ -28,7 +35,10 @@ export class CourseService {
   }
 
   // Check enrollment
-  static async checkEnrollment(userId: string, courseId: number): Promise<boolean> {
+  static async checkEnrollment(
+    userId: string,
+    courseId: number
+  ): Promise<boolean> {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("enrollments")
@@ -46,7 +56,10 @@ export class CourseService {
   }
 
   // Enroll user
-  static async enrollUserInCourse(userId: string, courseId: number): Promise<void> {
+  static async enrollUserInCourse(
+    userId: string,
+    courseId: number
+  ): Promise<void> {
     const supabase = await createClient();
     const alreadyEnrolled = await this.checkEnrollment(userId, courseId);
     if (alreadyEnrolled) return;
@@ -65,43 +78,53 @@ export class CourseService {
       .from("content")
       .select("*")
       .eq("module_id", moduleId);
-    console.log(data)
-    console.log(error)
+
     if (error) throw new Error(error.message);
     return Content.fromArray(data as ContentData[]);
   }
 
   // Mark module as done
-  static async markModuleAsDone(userId: string, courseId: number, moduleId: number) {
+  static async markModuleAsDone(
+    userId: string,
+    courseId: number,
+    moduleId: number,
+    contentId: number,
+    type: string = "lecture"
+  ) {
     const supabase = await createClient();
 
-    const { data, error } = await supabase
-      .from("progress")
-      .upsert(
-        {
-          user_id: userId,
-          course_id: courseId,
-          module_id: moduleId,
-          is_done: true,
-        },
-        { onConflict: "user_id,course_id,module_id" }
-      );
+    // TODO: SEND TYPE OF CONTENT (lecture, quiz, etc) content_type enum in sb
+    const { data, error } = await supabase.from("progress").upsert(
+      {
+        user_id: userId,
+        course_id: courseId,
+        module_id: moduleId,
+        content_id: contentId,
+        type: "lecture",
+      },
+      { onConflict: "user_id,course_id,module_id" }
+    );
 
-    if (error) throw new Error(`Error marking module as done: ${error.message}`);
+    if (error)
+      throw new Error(`Error marking module as done: ${error.message}`);
     return data;
   }
 
   // Get completed modules for progress tracking
-  static async getCompletedModulesForUser(userId: string, courseId: number): Promise<number[]> {
+  static async getCompletedProgress(
+    userId: string,
+    courseId: number,
+    moduleId: number
+  ): Promise<Progress[]> {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("progress")
-      .select("module_id")
+      .select("*")
       .eq("user_id", userId)
       .eq("course_id", courseId)
-      .eq("is_done", true);
+      .eq("module_id", moduleId);
 
     if (error) throw new Error(error.message);
-    return data?.map((item) => item.module_id) || [];
+    return Progress.fromArray(data as ProgressData[]);
   }
 }
