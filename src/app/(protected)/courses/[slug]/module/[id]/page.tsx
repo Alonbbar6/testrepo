@@ -15,11 +15,14 @@ interface ModulePageProps {
   };
 }
 
-export default async function ModulePage({ params, searchParams }: ModulePageProps) {
+export default async function ModulePage({
+  params,
+  searchParams,
+}: ModulePageProps) {
   const supabase = await createClient();
   const { id: moduleId, slug } = await params;
-  const { lectureSlug: lectureSlugParam } = searchParams;
-  
+  let { lectureSlug: lectureSlugParam } = searchParams;
+
   // Auth check
   const { data: authData, error: authError } = await supabase.auth.getUser();
   if (authError || !authData?.user) {
@@ -44,36 +47,26 @@ export default async function ModulePage({ params, searchParams }: ModulePagePro
       Number.parseInt(moduleId)
     );
 
-    console.log("User Progress:", progress);
-
     // Load all lectures metadata for this module
     const lectures = await CourseService.getModuleContent(
       Number.parseInt(moduleId)
     );
+
     console.log(lectures);
     if (!lectures || lectures.length === 0) notFound();
 
-    // Determine current lecture
-    const currentLecture = lectures.find(
-      (lecture) => lecture.lectureSlug === lectureSlugParam
-    );
-    console.log(currentLecture);
-    let lectureSlugToUse;
-
-    if (currentLecture) {
-      lectureSlugToUse = currentLecture.lectureSlug;
-    } else if (lectures.length > 0) {
-      lectureSlugToUse = lectures[0].lectureSlug;
-    } else {
-      notFound();
+    if (!lectureSlugParam) {
+      const lastProgress = progress[0];
+      const nextLecture = lectures.find(
+        (lecture) => !progress.some((p) => p.contentId === lecture.id)
+      );
+      lectureSlugParam = nextLecture ? nextLecture.lectureSlug : undefined;
     }
-
-    console.log(lectureSlugToUse);
 
     // Fetch MDX content from Supabase Storage
     const { data: fileData, error: fileError } = await supabase.storage
       .from("content")
-      .download(`modules/module-${moduleId}/${lectureSlugToUse}.mdx`);
+      .download(`modules/module-${moduleId}/${lectureSlugParam}.mdx`);
 
     if (fileError || !fileData) {
       console.error("MDX Fetch Error:", fileError);
@@ -93,7 +86,7 @@ export default async function ModulePage({ params, searchParams }: ModulePagePro
                 <Link
                   href={`/courses/${slug}/module/${moduleId}?lectureSlug=${lecture.lectureSlug}`}
                   className={`block p-2 rounded hover:bg-gray-200 ${
-                    lecture.lectureSlug === currentLecture
+                    lecture.lectureSlug === lectureSlugParam
                       ? "bg-gray-200 font-semibold"
                       : ""
                   } ${
@@ -125,7 +118,13 @@ export default async function ModulePage({ params, searchParams }: ModulePagePro
             userId={authData.user.id}
             courseId={course.id}
             moduleId={Number.parseInt(moduleId)}
-            contentId={1}
+            contentId={
+              lectures.find((l) => l.lectureSlug === lectureSlugParam)?.id!
+            }
+            contentType={
+              lectures.find((l) => l.lectureSlug === lectureSlugParam)?.type
+            }
+            
           />
         </main>
       </div>
