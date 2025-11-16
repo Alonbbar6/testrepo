@@ -1,0 +1,39 @@
+## Lecture 2.5: Overfitting and Underfitting
+
+*Focus: The Bias-Variance Tradeoff and Solutions*
+
+---
+
+### PART 6: OVERFITTING AND UNDERFITTING
+
+#### 6.1 The Bias-Variance Tradeoff
+
+Model errors stem from two main sources:
+
+* **Bias (Underfitting):** The model is **too simple** and fails to capture the true underlying patterns (high error on both training and test data).
+* **Variance (Overfitting):** The model is **too complex** and captures noise specific to the training data (high error on test data, low error on training data).
+
+The goal is to find the sweet spot, the balanced trade-off, where the model is complex enough to learn the true patterns but simple enough to generalize.
+
+#### 6.2 Overfitting (Sobreajuste): Learning Noise
+
+**Overfitting** occurs when a model performs extremely well on the training data but poorly on the test data. The model has essentially **memorized the training set**, including its random noise and anomalies.
+
+**Solutions to Prevent Overfitting:**
+
+1.  **Use More Training Data:** The more data, the harder it is for the model to memorize noise.
+2.  **Regularization:** Add a penalty to the model's complexity during training. This encourages the model to prefer simpler, smoother solutions.
+3.  **Early Stopping:** Stop the training process when the **Validation Error** starts to increase, even if the training error is still decreasing.
+4.  **Use Simpler Models:** Choose models with fewer parameters or constraints.
+
+#### 6.3 Underfitting (Ajuste Insuficiente): Too Simple
+
+**Underfitting** occurs when a model is **too simple** and fails to capture the true underlying relationship in the data. The model performs poorly on **both** the training data and the test data.
+
+**Solutions to Prevent Underfitting:**
+
+1.  **Use More Complex Model:** Increase the model's flexibility (e.g., use a polynomial line instead of a straight line, or add more neural network layers).
+2.  **Add Relevant Features (Características):** Provide the model with more useful information about the output.
+3.  **Reduce Regularization:** Give the model more freedom to fit the data.
+
+---

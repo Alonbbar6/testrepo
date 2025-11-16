@@ -1,0 +1,42 @@
+## Lecture 2.3: Supervised Learning: Regression and Evaluation
+
+*Focus: Predicting Continuous Values and Regression Metrics*
+
+---
+
+### PART 3: SUPERVISED LEARNING—REGRESSION
+
+If classification predicts discrete categories, **Regression (Regresión)** predicts **continuous numerical values**.
+
+**Regression Definition:** Regression builds a model estimating the relationship between input features and a continuous output variable.
+
+**Classic Regression Problems:**
+* **House Price Prediction:** Output is a dollar amount (e.g., $250,000).
+* **Sales Forecasting:** Output is a projected revenue number.
+* **Weather Forecasting:** Output is a predicted temperature (e.g., $25.5^\circ \text{C}$).
+
+#### 3.2 Linear Regression: The Simplest Approach
+
+**Linear Regression** fits a straight line or plane through the data points. The goal is to find the line that **minimizes the total vertical distance** between the line and the actual data points.
+
+* **Simple Linear Regression:** $y = mx + b$
+* **Multiple Linear Regression:** Incorporates several input features ($x_1, x_2, \ldots$) with corresponding coefficients.
+
+#### 3.3 Non-Linear Regression
+
+When data shows curved relationships, **Non-Linear Regression** is used.
+
+* **Polynomial Regression:** Fits a curve (e.g., quadratic or cubic) instead of a straight line.
+* **Decision Trees / Random Forests:** Can also be used for regression by partitioning the feature space into regions with constant predicted values (step-like predictions).
+
+#### 3.4 Evaluation Metrics for Regression
+
+Since outputs are continuous numbers, we use metrics that measure the size of the error, not just a percentage correct.
+
+1.  **Mean Squared Error (MSE):** Calculates the average of the **squared differences** between predicted and actual values. Penalizes large errors heavily.
+    $$MSE = \frac{1}{n} \sum (\text{predicted} - \text{actual})^2$$
+2.  **Mean Absolute Error (MAE):** Calculates the average **absolute difference**. More interpretable as its units are the same as the output units (e.g., dollars).
+    $$MAE = \frac{1}{n} \sum |\text{predicted} - \text{actual}|$$
+3.  **R² Score (Coefficient of Determination):** Measures the **percentage of variance** in the output variable that is explained by the model (Range: $0 \le R^2 \le 1$).
+
+---

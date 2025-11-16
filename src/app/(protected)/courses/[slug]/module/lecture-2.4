@@ -1,0 +1,61 @@
+## Lecture 2.4: Unsupervised Learning and Data Preparation
+
+*Focus: Finding Hidden Structure and Generalization*
+
+---
+
+### PART 4: UNSUPERVISED LEARNING
+
+#### 4.1 What Is Unsupervised Learning?
+
+In **Unsupervised Learning (Aprendizaje No Supervisado)**, the algorithm is given **unlabeled data** and must discover structure or patterns without a teacher providing correct answers.
+
+**When It's Useful:**
+1.  **Customer Segmentation:** Discovering natural groups in customer data when categories are unknown.
+2.  **Exploratory Analysis:** Understanding the inherent structure of new data.
+3.  **Anomaly Detection:** Identifying unusual patterns (e.g., fraud).
+
+#### 4.2 Clustering: Finding Natural Groups
+
+**Clustering (Agrupamiento)** is the most common unsupervised task, grouping similar data points together.
+
+**K-Means Clustering:** A popular algorithm that partitions data into $k$ clusters.
+1.  Randomly initialize $k$ cluster centers.
+2.  Assign each data point to its nearest center.
+3.  Recalculate the center (mean) of each cluster.
+4.  Repeat until the cluster centers stabilize. 
+
+#### 4.3 Other Unsupervised Learning Tasks
+
+* **Dimensionality Reduction:** Reducing the number of input features while retaining most of the information (useful when data has hundreds of features).
+* **Anomaly Detection:** Training a model on "normal" data and flagging new points that deviate significantly from that learned normality.
+
+### PART 5: DATA SPLITTING & MODEL EVALUATION
+
+#### 5.1 The Fundamental Problem: Generalization
+
+The ultimate measure of a model is its performance on **unseen data**—its ability to **generalize**. The danger is **memorization** (fitting the training data perfectly) instead of **learning** (discovering transferable patterns).
+
+#### 5.2 The Three-Way Data Split
+
+To estimate generalization accurately, we split the limited data we have into three independent sets:
+
+| Data Set | Typical Size | Purpose |
+| :--- | :--- | :--- |
+| **Training Set** (Datos de Entrenamiento) | 60–70% | Used to **learn patterns** and adjust model parameters. |
+| **Validation Set** (Datos de Validación) | 10–20% | Used **during development** to tune **hyperparameters**. Prevents biasing the test set. |
+| **Test Set** (Datos de Prueba) | 10–20% | **Reserved until final evaluation** to provide an unbiased estimate of generalization. |
+
+#### 5.3 Cross-Validation: When Data Is Limited
+
+If the total data is limited, **K-Fold Cross-Validation** is used. The data is split into $k$ folds (e.g., $k=5$). The model is trained $k$ times, using $k-1$ folds for training and the remaining fold for testing. The final performance is the average across all $k$ runs.
+
+#### 5.4 Classification Metrics
+
+For classification, simple accuracy is often insufficient, leading to more nuanced metrics:
+
+* **Precision:** "Of the positives I predicted, what percentage were actually correct?" (Minimizes **False Alarms**).
+* **Recall (Exhaustividad):** "Of the actual positives, what percentage did I correctly identify?" (Minimizes **Missed Cases**).
+* **F1-Score:** The harmonic mean of Precision and Recall, providing a single, balanced score.
+
+---

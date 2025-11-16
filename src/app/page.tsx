@@ -4,7 +4,8 @@ import { Brain, GraduationCap, Clock } from "lucide-react";
 export default async function HomePage() {
   return (
     <main className="flex flex-col min-h-screen">
-      {/* <NavBar /> */}
+
+
 
 
       {/* Hero */}

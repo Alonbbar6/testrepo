@@ -21,7 +21,7 @@ interface CoursePageProps {
   };
 }
 
-/* ✅ Step 1: Move this OUTSIDE of CoursePage */
+
 export async function markAsDoneAction(formData: FormData) {
   "use server";
 
@@ -31,13 +31,16 @@ export async function markAsDoneAction(formData: FormData) {
   const courseId = Number(formData.get("courseId"));
   const moduleId = Number(formData.get("moduleId"));
 
-  await CourseService.markModuleAsDone(userId, courseId, moduleId);
+  await CourseService.markModuleAsDone(userId, courseId, moduleId, "lecture");
+
+
 
   // Redirect or revalidate path if needed
   redirect(`/courses/${courseId}/module/${moduleId}`);
 }
 
-/* ✅ Step 2: Your page component */
+
+
 export default async function CoursePage({ params }: CoursePageProps) {
   const supabase = await createClient();
   const { slug } = params;

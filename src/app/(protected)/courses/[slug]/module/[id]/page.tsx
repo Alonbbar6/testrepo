@@ -56,13 +56,30 @@ export default async function ModulePage({ params }: ModulePageProps) {
     if (!lectures || lectures.length === 0) notFound();
 
     // Determine current lecture
-    const currentLectureSlug = lectures[0].lectureSlug || lectureSlugParam;
-    console.log(currentLectureSlug);
+    const currentLecture = lectures.find(
+      (lecture) => lecture.lectureSlug === lectureSlugParam
+    );
+    console.log(currentLecture);
+    let lectureSlugToUse;
+
+    if (currentLecture) {
+
+      lectureSlugToUse = currentLecture.lectureSlug;
+    } else if (lectures.length > 0) {
+
+      lectureSlugToUse = lectures[0].lectureSlug;
+    } else {
+
+      notFound();
+    }
+
+    console.log(lectureSlugToUse);
 
     // Fetch MDX content from Supabase Storage
     const { data: fileData, error: fileError } = await supabase.storage
       .from("content")
-      .download(`modules/module-${moduleId}/${currentLectureSlug}.mdx`);
+      .download(`modules/module-${moduleId}/${lectureSlugToUse}.mdx`);
+
 
     if (fileError || !fileData) {
       console.error("MDX Fetch Error:", fileError);
@@ -81,15 +98,13 @@ export default async function ModulePage({ params }: ModulePageProps) {
               <li key={lecture.id}>
                 <Link
                   href={`/courses/${slug}/module/${moduleId}?lectureSlug=${lecture.lectureSlug}`}
-                  className={`block p-2 rounded hover:bg-gray-200 ${
-                    lecture.lectureSlug === currentLectureSlug
-                      ? "bg-gray-200 font-semibold"
-                      : ""
-                  } ${
-                    progress.some((p) => p.contentId === lecture.id)
+                  className={`block p-2 rounded hover:bg-gray-200 ${lecture.lectureSlug === currentLecture
+                    ? "bg-gray-200 font-semibold"
+                    : ""
+                    } ${progress.some((p) => p.contentId === lecture.id)
                       ? "text-green-600"
                       : ""
-                  }`}
+                    }`}
                 >
                   {progress.some((p) => p.contentId === lecture.id) && "✅ "}
                   {lecture.name}

@@ -8,7 +8,8 @@ export async function markDone(
   moduleId: number,
   contentId: number
 ): Promise<boolean> {
-  const data = await CourseService.markModuleAsDone(userId, courseId, moduleId, contentId);
+  const contentType = "lecture";
+  const data = await CourseService.markModuleAsDone(userId, courseId, moduleId, contentType);
   // TODO: handle response data if needed
   return true;
 }

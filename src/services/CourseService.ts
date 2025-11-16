@@ -77,7 +77,8 @@ export class CourseService {
     const { data, error } = await supabase
       .from("content")
       .select("*")
-      .eq("module_id", moduleId);
+      .eq("module_id", moduleId)
+      .order('index', { ascending: true });
 
     if (error) throw new Error(error.message);
     return Content.fromArray(data as ContentData[]);
@@ -88,19 +89,16 @@ export class CourseService {
     userId: string,
     courseId: number,
     moduleId: number,
-    contentId: number,
-    type: string = "lecture"
+    contentType: string
   ) {
     const supabase = await createClient();
 
-    // TODO: SEND TYPE OF CONTENT (lecture, quiz, etc) content_type enum in sb
     const { data, error } = await supabase.from("progress").upsert(
       {
         user_id: userId,
         course_id: courseId,
         module_id: moduleId,
-        content_id: contentId,
-        type: "lecture",
+        type: contentType,
       },
       { onConflict: "user_id,course_id,module_id" }
     );
@@ -126,5 +124,40 @@ export class CourseService {
 
     if (error) throw new Error(error.message);
     return Progress.fromArray(data as ProgressData[]);
+  }
+
+  static async getOverallCourseProgress(userId: string, courseId: number): Promise<number> {
+    const supabase = await createClient();
+
+
+    const { data: allContent, error: contentError } = await supabase
+      .from('content')
+      .select('id, module_id(course_id)')
+      .eq('module_id.course_id', courseId);
+
+    if (contentError) throw new Error(contentError.message);
+
+    const totalContentCount = allContent ? allContent.length : 0;
+
+
+    const { data: completedProgress, error: progressError } = await supabase
+      .from('progress')
+      .select('content_id')
+      .eq('user_id', userId)
+      .eq('course_id', courseId);
+
+    if (progressError) throw new Error(progressError.message);
+
+    const completedContentCount = completedProgress ? completedProgress.length : 0;
+
+
+    if (totalContentCount === 0) {
+      return 0;
+    }
+
+
+    const progressPercentage = Math.round((completedContentCount / totalContentCount) * 100);
+
+    return progressPercentage;
   }
 }

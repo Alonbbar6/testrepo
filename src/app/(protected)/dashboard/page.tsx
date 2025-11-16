@@ -1,7 +1,11 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/utils/supabase/server";
 import ProgressBar from "@/components/ProgressBar";
+import { getCourseProgressPercentage } from "@/utils/progress";
 import { AcademicCapIcon, ClipboardIcon, ClockIcon } from "@heroicons/react/24/outline";
+import { Globe, Wrench, Trophy } from 'lucide-react';
+
+
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -10,22 +14,43 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
-  const progress = 65;
+  const userId = data.user.id;
+
+
+  const progress = await getCourseProgressPercentage(userId);
+
 
   const stats = [
+    // NOTE: fetch the stats data dynamically too!
     { title: "Modules Completed", value: "1", icon: AcademicCapIcon },
     { title: "Quizzes Completed", value: "0", icon: ClipboardIcon },
     { title: "Total Study Time", value: "2h 15m", icon: ClockIcon },
   ];
 
   const achievements = [
-    { title: "Completed Module 1", desc: "Awarded for completing the AI Landscape module." },
-    { title: "Completed Module 2", desc: "Awarded for completing the AI Tools module." },
-    { title: "Completed Module 3", desc: "Certificate of attendance for the Workshop." },
+    {
+      title: "Completed Module 1",
+      desc: "Awarded for completing the AI Landscape module.",
+      Icon: Globe
+    },
+    {
+      title: "Completed Module 2",
+      desc: "Awarded for completing the AI Tools module.",
+      Icon: Wrench
+    },
+    {
+      title: "Completed Module 3",
+      desc: "Certificate of attendance for the Workshop.",
+      Icon: Trophy
+    },
   ];
 
   return (
+
+
     <main className="min-h-screen bg-gray-50 text-gray-900">
+
+
       <section className="p-8 max-w-6xl mx-auto space-y-10">
 
         <h1 className="text-4xl font-bold tracking-tight text-gray-800">Dashboard</h1>
@@ -57,20 +82,25 @@ export default async function DashboardPage() {
         <div>
           <h2 className="text-3xl font-bold mb-6">Achievements</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {achievements.map((ach, index) => (
-              <div
-                key={index}
-                className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition-shadow duration-300 flex flex-col items-center text-center"
-              >
-                <img
-                  src="/placeholder.png"
-                  alt={ach.title}
-                  className="w-20 h-20 mb-4 rounded-full object-cover"
-                />
-                <h3 className="font-semibold text-lg mb-1">{ach.title}</h3>
-                <p className="text-gray-500 text-sm">{ach.desc}</p>
-              </div>
-            ))}
+            {achievements.map((ach, index) => {
+              const IconComponent = ach.Icon;
+              return (
+                <div
+                  key={index}
+                  className="bg-white p-6 rounded-xl shadow hover:shadow-lg transition-shadow duration-300 flex flex-col items-center text-center"
+                >
+
+                  <div
+                    className="w-20 h-20 mb-4 flex items-center justify-center rounded-full bg-indigo-100 text-blue-600"
+                  >
+                    <IconComponent size={48} strokeWidth={2} />
+                  </div>
+
+                  <h3 className="font-semibold text-lg mb-1">{ach.title}</h3>
+                  <p className="text-gray-500 text-sm">{ach.desc}</p>
+                </div>
+              )
+            })}
           </div>
         </div>
       </section>

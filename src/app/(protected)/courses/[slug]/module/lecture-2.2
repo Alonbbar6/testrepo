@@ -1,0 +1,44 @@
+## Lecture 2.2: Supervised Learning: Classification
+
+*Focus: Predicting Discrete Categories and the Training Process*
+
+---
+
+### PART 2: SUPERVISED LEARNING—CLASSIFICATION
+
+#### 2.1 What Is Classification?
+
+**Classification** is a type of supervised learning where a model predicts which **discrete category or class** an input belongs to. The outputs are not continuous values, but one of a predefined set of labels.
+
+**Classic Classification Problems:**
+* **Email Spam Detection:** Output is "Spam" or "Not Spam" (Binary Classification).
+* **Image Classification:** Output is "Cat," "Dog," or "Bird" (Multi-Class Classification).
+* **Sentiment Analysis:** Output is "Positive," "Neutral," or "Negative."
+
+#### 2.2 The Training Process for Classification
+
+The goal of training is to adjust the model's internal parameters until it minimizes errors when predicting the known labels.
+
+1.  **Gather Labeled Data:** Collect examples (e.g., thousands of emails) with human-provided **Labels (Etiquetas)**.
+2.  **Extract Features (Características):** Convert the raw input (e.g., text) into numerical data the algorithm can process (e.g., email length, word counts, presence of suspicious phrases).
+3.  **Choose an Algorithm:** Select a model type (e.g., Logistic Regression, Decision Tree).
+4.  **Train the Model:** Feed the labeled data to the algorithm, which adjusts parameters when its predictions are wrong and **repeats until accuracy stabilizes**.
+5.  **Test on Unseen Data:** Evaluate the model's ability to generalize on completely new examples.
+
+#### 2.3 Decision Boundaries
+
+Classification works by finding **Decision Boundaries (Límites de Decisión)**—lines, surfaces, or complex shapes that separate classes in the feature space.
+
+* **Linear Boundaries:** A straight line separating classes (e.g., Logistic Regression).
+* **Non-Linear Boundaries:** Curved or complex shapes separating classes (e.g., Decision Trees, Neural Networks). 
+
+A new data point is classified based on which side of the boundary it falls.
+
+#### 2.4 Common Classification Algorithms
+
+1.  **Logistic Regression:** Predicts a probability (0 to 1), typically used for **binary output** (two classes).
+2.  **Decision Trees:** A flow-chart-like structure of decisions that leads to a classification. Highly **interpretable**.
+3.  **K-Nearest Neighbors (KNN):** Classifies a new point by finding its **k nearest neighbors** in the training data and assigning the majority class.
+4.  **Random Forest:** An **ensemble method** that combines the predictions of multiple decision trees for higher accuracy.
+
+---

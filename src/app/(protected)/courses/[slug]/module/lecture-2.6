@@ -1,0 +1,48 @@
+## Lecture 2.6: Summary and Key Takeaways
+
+*Focus: Final Review and Real-World Application*
+
+---
+
+### SUMMARY AND KEY TAKEAWAYS
+
+#### Core Definitions Recap
+
+| Term | Context |
+| :--- | :--- |
+| **Supervised Learning** | Predicts either categories (Classification) or continuous values (Regression) from **labeled data**. |
+| **Unsupervised Learning** | Discovers structure in **unlabeled data**, primarily via **Clustering**. |
+
+#### Evaluation Metrics
+
+| Task | Metrics |
+| :--- | :--- |
+| **Classification** | Accuracy, **Precision**, **Recall**, **F1-Score** (for balanced performance). |
+| **Regression** | **MSE**, **MAE**, **R² Score** (measures explained variance). |
+
+#### The Critical Data Split
+
+| Set | Purpose |
+| :--- | :--- |
+| **Training (60–70%)** | Used to **learn patterns**. |
+| **Validation (10–20%)** | Used to **tune hyperparameters** during development. |
+| **Test (10–20%)** | Provides the **final, unbiased evaluation** of generalization. |
+
+#### The Fundamental Trade-off
+
+| Error Type | Issue | Problem | Solution |
+| :--- | :--- | :--- | :--- |
+| **High Bias** | **Underfitting** | Model is too simple; misses patterns. | Use a more complex model; add relevant features. |
+| **High Variance** | **Overfitting** | Model is too complex; memorizes noise. | **Regularization**, more data, early stopping. |
+
+### Real-World Application Example
+
+When building a **fraud detection system (Classification)**, the primary goal is not just high accuracy, but a balanced **Precision/Recall** tradeoff. You need high **Recall** (to catch most fraud) without too low **Precision** (too many false alarms for legitimate transactions).
+
+1.  **Data Split:** Use the three-way split to ensure the final performance evaluation is unbiased.
+2.  **Tuning:** Tune the model parameters and the decision threshold on the **Validation Set**.
+3.  **Generalization:** The final score on the **Test Set** tells you how well the model will perform in the real world on new transactions.
+
+> **Key Insight:** **Generalization Is Everything.** The ultimate test is performance on completely new data the model has never seen. Building a model that generalizes to reality is the real challenge.
+
+---
