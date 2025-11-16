@@ -56,7 +56,6 @@ export default async function ModulePage({
     if (!lectures || lectures.length === 0) notFound();
 
     if (!lectureSlugParam) {
-      const lastProgress = progress[0];
       const nextLecture = lectures.find(
         (lecture) => !progress.some((p) => p.contentId === lecture.id)
       );
