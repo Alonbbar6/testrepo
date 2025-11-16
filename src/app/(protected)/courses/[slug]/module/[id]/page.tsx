@@ -4,24 +4,22 @@ import { CourseService } from "@/services/CourseService";
 import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import MarkDone from "@/components/content/MarkDone";
-import {
-  CheckmarkSquare02Icon,
-  HugeiconsFreeIcons,
-  HugeiconsIcon,
-} from "@hugeicons/core-free-icons";
 
 interface ModulePageProps {
   params: {
     id: string;
     slug: string;
+  };
+  searchParams: {
     lectureSlug?: string;
   };
 }
 
-export default async function ModulePage({ params }: ModulePageProps) {
+export default async function ModulePage({ params, searchParams }: ModulePageProps) {
   const supabase = await createClient();
-  const { id: moduleId, slug, lectureSlug: lectureSlugParam } = await params;
-
+  const { id: moduleId, slug } = await params;
+  const { lectureSlug: lectureSlugParam } = searchParams;
+  
   // Auth check
   const { data: authData, error: authError } = await supabase.auth.getUser();
   if (authError || !authData?.user) {
@@ -63,13 +61,10 @@ export default async function ModulePage({ params }: ModulePageProps) {
     let lectureSlugToUse;
 
     if (currentLecture) {
-
       lectureSlugToUse = currentLecture.lectureSlug;
     } else if (lectures.length > 0) {
-
       lectureSlugToUse = lectures[0].lectureSlug;
     } else {
-
       notFound();
     }
 
@@ -79,7 +74,6 @@ export default async function ModulePage({ params }: ModulePageProps) {
     const { data: fileData, error: fileError } = await supabase.storage
       .from("content")
       .download(`modules/module-${moduleId}/${lectureSlugToUse}.mdx`);
-
 
     if (fileError || !fileData) {
       console.error("MDX Fetch Error:", fileError);
@@ -98,13 +92,15 @@ export default async function ModulePage({ params }: ModulePageProps) {
               <li key={lecture.id}>
                 <Link
                   href={`/courses/${slug}/module/${moduleId}?lectureSlug=${lecture.lectureSlug}`}
-                  className={`block p-2 rounded hover:bg-gray-200 ${lecture.lectureSlug === currentLecture
-                    ? "bg-gray-200 font-semibold"
-                    : ""
-                    } ${progress.some((p) => p.contentId === lecture.id)
+                  className={`block p-2 rounded hover:bg-gray-200 ${
+                    lecture.lectureSlug === currentLecture
+                      ? "bg-gray-200 font-semibold"
+                      : ""
+                  } ${
+                    progress.some((p) => p.contentId === lecture.id)
                       ? "text-green-600"
                       : ""
-                    }`}
+                  }`}
                 >
                   {progress.some((p) => p.contentId === lecture.id) && "✅ "}
                   {lecture.name}
