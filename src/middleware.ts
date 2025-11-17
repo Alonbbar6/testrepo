@@ -1,8 +1,12 @@
-import { type NextRequest } from "next/server";
-import { updateSession } from "@/utils/supabase/middleware";
+import { type NextRequest, NextResponse } from "next/server";
+// import { updateSession } from "@/utils/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  return await updateSession(request);
+  // Temporarily bypass authentication - allow access to all routes
+  return NextResponse.next();
+
+  // Uncomment below when you want to enable real authentication
+  // return await updateSession(request);
 }
 
 export const config = {

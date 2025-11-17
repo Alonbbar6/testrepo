@@ -8,14 +8,17 @@ import { Globe, Wrench, Trophy } from 'lucide-react';
 
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getUser();
-  if (error || !data?.user) {
-    redirect("/login");
-  }
+  // Temporarily bypass authentication
+  // const supabase = await createClient();
+  // const { data, error } = await supabase.auth.getUser();
+  // if (error || !data?.user) {
+  //   redirect("/login");
+  // }
 
-  const userId = data.user.id;
+  // const userId = data.user.id;
 
+  // Use a dummy user ID for development
+  const userId = "00000000-0000-0000-0000-000000000000";
 
   const progress = await getCourseProgressPercentage(userId);
 

@@ -34,11 +34,12 @@ export default function RegisterForm() {
         return;
       }
 
-      // Signup exitoso - mostrar mensaje
+      // Signup successful - show message
       setMessage("Check your email to continue sign up process");
       setIsLoading(false);
 
-      // Limpiar formulario
+      // Clear form
+      setName("");
       setEmail("");
       setPassword("");
     } catch {

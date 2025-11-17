@@ -17,6 +17,12 @@ export default function LoginForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    // Temporarily bypass authentication - redirect directly to dashboard
+    router.push("/dashboard");
+
+    // Uncomment below when you want to enable real authentication
+    /*
     setIsLoading(true);
     setError("");
     setIsEmailUnconfirmed(false);
@@ -30,11 +36,11 @@ export default function LoginForm() {
       });
 
       if (error) {
-        console.log("Auth error:", error.code); // Debug logging
+        console.log("Auth error:", error.code);
         setError(error.message);
 
         if (error.code === "email_not_confirmed") {
-          console.log("Email confirmation required detected"); // Debug logging
+          console.log("Email confirmation required detected");
           setIsEmailUnconfirmed(true);
         }
 
@@ -42,13 +48,14 @@ export default function LoginForm() {
         return;
       }
 
-      // Login exitoso - redirigir a profile
-      router.push("/profile");
+      // Login successful - redirect to dashboard
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setError("An unexpected error occurred");
       setIsLoading(false);
     }
+    */
   };
 
   const handleResendConfirmation = async () => {

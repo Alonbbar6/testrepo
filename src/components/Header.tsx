@@ -1,12 +1,16 @@
 
-import { createClient } from "@/utils/supabase/server";
+// import { createClient } from "@/utils/supabase/server";
 import Link from "next/link";
 
 export default async function LandingHeader() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // Temporarily bypass authentication
+  const user = null;
+
+  // Uncomment below when you want to enable real authentication
+  // const supabase = await createClient();
+  // const {
+  //   data: { user },
+  // } = await supabase.auth.getUser();
 
   return (
 

@@ -31,7 +31,9 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </ul>
         </nav>
       </aside>
-      <main className="flex-1 p-4 bg-gray-100">{children}</main>
+      <main className="flex-1 p-4 bg-gray-100">
+        {children}
+      </main>
     </div>
   );
 }
